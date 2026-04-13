@@ -97,17 +97,17 @@ async function main() {
 
   // Fabric library
   const fabrics = [
-    { name: 'Classic Ankara', type: FabricType.ANKARA, textureUrl: '/fabrics/ankara.jpg', pricePerYard: 3500 },
-    { name: 'Royal Aso-Oke', type: FabricType.ASO_OKE, textureUrl: '/fabrics/aso-oke.jpg', pricePerYard: 12000 },
-    { name: 'Swiss Voile', type: FabricType.SWISS_VOILE, textureUrl: '/fabrics/swiss-voile.jpg', pricePerYard: 8000 },
-    { name: 'French Lace', type: FabricType.LACE, textureUrl: '/fabrics/lace.jpg', pricePerYard: 15000 },
-    { name: 'Adire (Tie-Dye)', type: FabricType.ADIRE, textureUrl: '/fabrics/adire.jpg', pricePerYard: 4500 },
-    { name: 'Italian Brocade', type: FabricType.BROCADE, textureUrl: '/fabrics/brocade.jpg', pricePerYard: 18000 },
+    { slug: 'ankara', name: 'Classic Ankara', type: FabricType.ANKARA, textureUrl: '/fabrics/ankara.jpg', pricePerYard: 3500 },
+    { slug: 'aso-oke', name: 'Royal Aso-Oke', type: FabricType.ASO_OKE, textureUrl: '/fabrics/aso-oke.jpg', pricePerYard: 12000 },
+    { slug: 'swiss-voile', name: 'Swiss Voile', type: FabricType.SWISS_VOILE, textureUrl: '/fabrics/swiss-voile.jpg', pricePerYard: 8000 },
+    { slug: 'french-lace', name: 'French Lace', type: FabricType.LACE, textureUrl: '/fabrics/lace.jpg', pricePerYard: 15000 },
+    { slug: 'adire', name: 'Adire (Tie-Dye)', type: FabricType.ADIRE, textureUrl: '/fabrics/adire.jpg', pricePerYard: 4500 },
+    { slug: 'italian-brocade', name: 'Italian Brocade', type: FabricType.BROCADE, textureUrl: '/fabrics/brocade.jpg', pricePerYard: 18000 },
   ];
 
   for (const fabric of fabrics) {
     await prisma.fabric.upsert({
-      where: { id: fabric.name },
+      where: { slug: fabric.slug },
       update: {},
       create: fabric,
     });

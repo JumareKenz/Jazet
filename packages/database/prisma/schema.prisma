@@ -73,6 +73,10 @@ model User {
   loyaltyPoints       Int                  @default(0)
   loyaltyTier         LoyaltyTier          @default(BRONZE)
   avatarUrl           String?
+  emailVerified       Boolean              @default(false)
+  phoneVerified       Boolean              @default(false)
+  resetPasswordToken  String?
+  resetPasswordExpiry DateTime?
   measurementPassport MeasurementPassport?
   familyProfiles      FamilyProfile[]
   designs             Design[]
@@ -161,6 +165,7 @@ model GarmentTemplate {
 model Fabric {
   id           String       @id @default(cuid())
   name         String
+  slug         String       @unique
   type         FabricType
   textureUrl   String
   pricePerYard Float
@@ -279,6 +284,26 @@ model DeliveryTracking {
   lastUpdated    DateTime @default(now())
   events         Json     @default("[]")
   createdAt      DateTime @default(now())
+}
+
+// ─── OTP ─────────────────────────────────────────────────────────────────────
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  target    String   // email or phone
+  code      String
+  purpose   OtpPurpose
+  used      Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([target, purpose])
+}
+
+enum OtpPurpose {
+  VERIFY_EMAIL
+  VERIFY_PHONE
+  RESET_PASSWORD
 }
 
 // ─── Loyalty & Retention ─────────────────────────────────────────────────────

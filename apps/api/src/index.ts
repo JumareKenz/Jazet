@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import { env } from './lib/env';
 import { errorHandler } from './middleware/errorHandler';
+import authRouter from './routes/auth';
 
 const app: Express = express();
 
@@ -31,9 +32,8 @@ app.use('/api/v1', generalLimiter);
 // ─── Health check ──────────────────────────────────────────────────────────────
 app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'jazet-api' }));
 
-// ─── Routes (added per phase) ──────────────────────────────────────────────────
-// Phase 2: auth routes will be registered here
-// app.use('/api/v1/auth', authRouter);
+// ─── Routes ───────────────────────────────────────────────────────────────────
+app.use('/api/v1/auth', authRouter);
 // app.use('/api/v1/garments', garmentRouter);
 // app.use('/api/v1/designs', designRouter);
 // app.use('/api/v1/orders', orderRouter);
