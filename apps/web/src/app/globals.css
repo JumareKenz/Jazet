@@ -1,0 +1,205 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Design Tokens ──────────────────────────────────────────────────────────── */
+:root {
+  /* Backgrounds */
+  --color-obsidian: #0A0A0F;
+  --color-midnight: #0F0F1A;
+  --color-void: #13131F;
+  --color-surface: #161622;
+  --color-surface-raised: #1C1C2E;
+
+  /* Gold — the soul of the brand */
+  --color-gold-pure: #C9A84C;
+  --color-gold-light: #E8C96A;
+  --color-gold-muted: #8B6914;
+  --color-gold-glow: rgba(201, 168, 76, 0.15);
+  --color-border: rgba(201, 168, 76, 0.2);
+  --color-border-strong: rgba(201, 168, 76, 0.6);
+
+  /* Fabric tones */
+  --color-ivory: #F5F0E8;
+  --color-cream: #EDE5D0;
+  --color-sand: #C4A882;
+  --color-terracotta: #8B4A2F;
+  --color-indigo-deep: #1A1A4E;
+  --color-emerald: #1A6B4A;
+  --color-rose-dust: #C4756A;
+
+  /* Text */
+  --color-text-primary: #F5F0E8;
+  --color-text-secondary: rgba(245, 240, 232, 0.6);
+  --color-text-muted: rgba(245, 240, 232, 0.35);
+
+  /* Motion */
+  --ease-luxury: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-dramatic: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-gentle: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-instant: 100ms;
+  --duration-fast: 200ms;
+  --duration-normal: 350ms;
+  --duration-slow: 600ms;
+  --duration-cinematic: 1200ms;
+}
+
+/* ─── Base Resets ────────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-obsidian);
+  color: var(--color-text-primary);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── Custom Cursor ──────────────────────────────────────────────────────────── */
+* { cursor: none !important; }
+
+#jazet-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  background: var(--color-gold-pure);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform var(--duration-fast) var(--ease-luxury),
+              width var(--duration-fast) var(--ease-luxury),
+              height var(--duration-fast) var(--ease-luxury),
+              background var(--duration-fast) var(--ease-luxury);
+  mix-blend-mode: difference;
+}
+
+#jazet-cursor.hovering {
+  width: 32px;
+  height: 32px;
+  background: rgba(201, 168, 76, 0.3);
+  border: 1px solid var(--color-gold-pure);
+}
+
+/* ─── Selection ──────────────────────────────────────────────────────────────── */
+::selection {
+  background: rgba(201, 168, 76, 0.25);
+  color: var(--color-ivory);
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--color-obsidian); }
+::-webkit-scrollbar-thumb { background: var(--color-gold-muted); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-gold-pure); }
+
+/* ─── Utility classes ────────────────────────────────────────────────────────── */
+@layer utilities {
+  .text-gold { color: var(--color-gold-pure); }
+  .text-ivory { color: var(--color-ivory); }
+  .text-secondary { color: var(--color-text-secondary); }
+  .text-muted { color: var(--color-text-muted); }
+
+  .bg-surface { background-color: var(--color-surface); }
+  .bg-surface-raised { background-color: var(--color-surface-raised); }
+  .bg-gold { background-color: var(--color-gold-pure); }
+
+  .border-gold { border-color: var(--color-border); }
+  .border-gold-strong { border-color: var(--color-border-strong); }
+
+  /* Glassmorphism card */
+  .glass-card {
+    background: rgba(22, 22, 34, 0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Gold shimmer loading */
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      var(--color-surface) 0%,
+      rgba(201, 168, 76, 0.12) 50%,
+      var(--color-surface) 100%
+    );
+    background-size: 1000px 100%;
+    animation: shimmer 2s infinite linear;
+  }
+
+  /* Grain texture overlay */
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url('/textures/grain.svg');
+    opacity: 0.04;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+
+  /* Cinzel display font helper */
+  .font-display { font-family: var(--font-cinzel), serif; }
+  .font-editorial { font-family: var(--font-cormorant), serif; }
+  .font-body { font-family: var(--font-inter), sans-serif; }
+}
+
+@layer components {
+  /* Bottom-border input style */
+  .input-underline {
+    @apply w-full bg-transparent border-0 border-b border-gold px-0 py-3;
+    @apply text-ivory placeholder-transparent outline-none;
+    @apply transition-all duration-350;
+    font-family: var(--font-inter), sans-serif;
+  }
+  .input-underline:focus {
+    border-color: var(--color-gold-pure);
+    box-shadow: 0 1px 0 0 var(--color-gold-pure);
+  }
+}
+
+/* ─── Animations ─────────────────────────────────────────────────────────────── */
+@keyframes shimmer {
+  0% { background-position: -500px 0; }
+  100% { background-position: 500px 0; }
+}
+
+@keyframes pulseGold {
+  0%, 100% { box-shadow: 0 0 20px rgba(201, 168, 76, 0.2); }
+  50% { box-shadow: 0 0 40px rgba(201, 168, 76, 0.5); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes rotateSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

@@ -1,0 +1,298 @@
+// Jazet — full database schema
+// Run: pnpm --filter @jazet/database db:generate
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum MeasurementMethod {
+  LIVE_SCAN
+  PHOTO
+  MANUAL
+}
+
+enum FabricType {
+  ANKARA
+  ASO_OKE
+  SWISS_VOILE
+  LACE
+  ADIRE
+  BROCADE
+  IMPORTED
+  CUSTOM_UPLOAD
+}
+
+enum DesignSource {
+  CHAT
+  QUIZ
+  INSPIRATION
+  MIXED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  IN_PRODUCTION
+  QUALITY_CHECK
+  SHIPPED
+  DELIVERED
+  ALTERATION
+  CANCELLED
+}
+
+enum ProductionStage {
+  CUT
+  SEWN
+  QUALITY_CHECK
+  READY
+}
+
+enum LoyaltyTier {
+  BRONZE
+  SILVER
+  GOLD
+  PLATINUM
+}
+
+// ─── Core Models ─────────────────────────────────────────────────────────────
+
+model User {
+  id                  String               @id @default(cuid())
+  email               String               @unique
+  phone               String?              @unique
+  firstName           String
+  lastName            String
+  passwordHash        String
+  loyaltyPoints       Int                  @default(0)
+  loyaltyTier         LoyaltyTier          @default(BRONZE)
+  avatarUrl           String?
+  measurementPassport MeasurementPassport?
+  familyProfiles      FamilyProfile[]
+  designs             Design[]
+  orders              Order[]
+  occasions           Occasion[]
+  refreshTokens       RefreshToken[]
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model MeasurementPassport {
+  id            String            @id @default(cuid())
+  userId        String            @unique
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  captureMethod MeasurementMethod
+  chest         Float
+  waist         Float
+  hips          Float
+  shoulderWidth Float
+  sleeveLength  Float
+  garmentLength Float
+  neck          Float
+  armHole       Float
+  wrist         Float
+  thigh         Float
+  height        Float
+  weight        Float?
+  photoUrl      String?
+  confirmedAt   DateTime
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+}
+
+model FamilyProfile {
+  id            String            @id @default(cuid())
+  userId        String
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  relation      String
+  captureMethod MeasurementMethod @default(MANUAL)
+  chest         Float?
+  waist         Float?
+  hips          Float?
+  shoulderWidth Float?
+  sleeveLength  Float?
+  garmentLength Float?
+  neck          Float?
+  armHole       Float?
+  wrist         Float?
+  thigh         Float?
+  height        Float?
+  weight        Float?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([userId])
+}
+
+// ─── Garment & Fabric Catalog ─────────────────────────────────────────────────
+
+model GarmentTemplate {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String
+  basePrice   Float
+  imageUrl    String
+  svgTemplate String   @db.Text
+  options     Json
+  designs     Design[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Fabric {
+  id           String       @id @default(cuid())
+  name         String
+  type         FabricType
+  textureUrl   String
+  pricePerYard Float
+  inStock      Boolean      @default(true)
+  colors       FabricColor[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model FabricColor {
+  id        String   @id @default(cuid())
+  fabricId  String
+  fabric    Fabric   @relation(fields: [fabricId], references: [id], onDelete: Cascade)
+  name      String
+  hex       String
+  imageUrl  String?
+  createdAt DateTime @default(now())
+
+  @@index([fabricId])
+}
+
+model EmbroideryPattern {
+  id           String   @id @default(cuid())
+  name         String
+  style        String
+  garmentTypes String[]
+  imageUrl     String
+  complexity   Int      @default(1) // 1 (minimal) – 5 (elaborate)
+  createdAt    DateTime @default(now())
+}
+
+// ─── Design Studio ────────────────────────────────────────────────────────────
+
+model Design {
+  id           String          @id @default(cuid())
+  userId       String
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  garmentId    String
+  garment      GarmentTemplate @relation(fields: [garmentId], references: [id])
+  name         String?
+  designSource DesignSource    @default(CHAT)
+  config       Json
+  aiPromptUsed String?         @db.Text
+  chatHistory  Json?
+  tryOnRenders TryOnRender[]
+  orders       Order[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([userId])
+}
+
+model TryOnRender {
+  id           String   @id @default(cuid())
+  designId     String
+  design       Design   @relation(fields: [designId], references: [id], onDelete: Cascade)
+  imageUrl     String
+  userPhotoUrl String
+  createdAt    DateTime @default(now())
+
+  @@index([designId])
+}
+
+// ─── Orders & Production ──────────────────────────────────────────────────────
+
+model Order {
+  id                  String           @id @default(cuid())
+  userId              String
+  user                User             @relation(fields: [userId], references: [id])
+  designId            String
+  design              Design           @relation(fields: [designId], references: [id])
+  measurementId       String
+  tailorId            String?
+  tailor              Tailor?          @relation(fields: [tailorId], references: [id])
+  status              OrderStatus      @default(PENDING)
+  productionStage     ProductionStage?
+  totalAmount         Float
+  paystackRef         String?          @unique
+  deliveryAddress     Json
+  deliveryProvider    String?
+  trackingId          String?
+  specialInstructions String?          @db.Text
+  estimatedDelivery   DateTime?
+  deliveryTracking    DeliveryTracking?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  @@index([userId])
+  @@index([tailorId])
+  @@index([status])
+}
+
+model Tailor {
+  id          String   @id @default(cuid())
+  name        String
+  email       String   @unique
+  phone       String
+  location    String
+  certified   Boolean  @default(false)
+  rating      Float?
+  capacity    Int      @default(5)
+  specialties String[]
+  orders      Order[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model DeliveryTracking {
+  id             String   @id @default(cuid())
+  orderId        String   @unique
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider       String
+  trackingId     String
+  trackingUrl    String?
+  currentStatus  String?
+  lastUpdated    DateTime @default(now())
+  events         Json     @default("[]")
+  createdAt      DateTime @default(now())
+}
+
+// ─── Loyalty & Retention ─────────────────────────────────────────────────────
+
+model Occasion {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name             String
+  date             DateTime
+  notifyDaysBefore Int      @default(21)
+  notified         Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([userId])
+}
