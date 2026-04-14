@@ -1,0 +1,23 @@
+'use client';
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuthStore } from '@/store/auth';
+
+export default function CheckoutLayout({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const { user, loading } = useAuthStore();
+
+  useEffect(() => {
+    if (!loading && !user) router.replace('/auth/login?redirect=/checkout');
+  }, [user, loading, router]);
+
+  if (loading || !user) {
+    return (
+      <div className="min-h-screen bg-obsidian flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-gold-pure border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+  return <>{children}</>;
+}

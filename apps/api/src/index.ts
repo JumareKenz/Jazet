@@ -7,6 +7,12 @@ import rateLimit from 'express-rate-limit';
 import { env } from './lib/env';
 import { errorHandler } from './middleware/errorHandler';
 import authRouter from './routes/auth';
+import { measurementRouter } from './routes/measurements';
+import { designRouter } from './routes/designs';
+import { tryOnRouter } from './routes/tryon';
+import { orderRouter } from './routes/orders';
+import { occasionRouter } from './routes/occasions';
+import { tailorRouter } from './routes/tailor';
 
 const app: Express = express();
 
@@ -34,9 +40,12 @@ app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'jazet-api' 
 
 // ─── Routes ───────────────────────────────────────────────────────────────────
 app.use('/api/v1/auth', authRouter);
-// app.use('/api/v1/garments', garmentRouter);
-// app.use('/api/v1/designs', designRouter);
-// app.use('/api/v1/orders', orderRouter);
+app.use('/api/v1/measurements', measurementRouter);
+app.use('/api/v1/designs', designRouter);
+app.use('/api/v1/tryon', tryOnRouter);
+app.use('/api/v1/orders', orderRouter);
+app.use('/api/v1/occasions', occasionRouter);
+app.use('/api/v1/tailor', tailorRouter);
 // app.use('/api/v1/payments', paymentRouter);
 // app.use('/api/v1/profile', profileRouter);
 

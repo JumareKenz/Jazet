@@ -1,10 +1,14 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { cinzel, cormorant, inter } from '@/lib/fonts';
 import { Navigation } from '@/components/layout/Navigation';
 import { Footer } from '@/components/layout/Footer';
 import { CustomCursor } from '@/components/layout/CustomCursor';
 import { Toaster } from '@/components/ui/Toast';
 import './globals.css';
+
+export const viewport: Viewport = {
+  themeColor: '#0A0A0F',
+};
 
 export const metadata: Metadata = {
   title: {
@@ -23,7 +27,6 @@ export const metadata: Metadata = {
     title: 'Jazet — Premium Fits, Designed by You',
     description: 'AI-powered custom traditional clothing. Designed by you. Delivered to your door.',
   },
-  themeColor: '#0A0A0F',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
